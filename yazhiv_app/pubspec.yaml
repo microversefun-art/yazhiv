@@ -1,0 +1,47 @@
+name: yazhiv
+description: "ЯЖив - приложение для ежедневного чек-ина для людей, живущих в одиночестве в России и СНГ."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.2
+  firebase_core: ^2.24.0
+  firebase_auth: ^4.14.0
+  cloud_firestore: ^4.13.0
+  firebase_messaging: ^14.6.0
+  http: ^1.1.0
+  teledart: ^0.3.1
+  geolocator: ^9.0.2
+  share_plus: ^7.2.0
+  in_app_purchase: ^3.1.5
+  flutter_local_notifications: ^16.1.0
+  intl: ^0.19.0
+  provider: ^6.1.0
+  flutter_dotenv: ^5.1.0
+  uuid: ^4.0.0
+  cached_network_image: ^3.3.0
+  connectivity_plus: ^5.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/icons/
+    - .env
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700

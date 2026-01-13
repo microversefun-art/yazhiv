@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Функция для проверки аутентификации
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Функция для проверки, что пользователь работает со своими данными
+    function isOwnUser(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Коллекция пользователей
+    match /users/{userId} {
+      // Пользователь может читать и писать только свои данные
+      allow read, write: if isOwnUser(userId);
+
+      // Подколлекция контактов
+      match /contacts/{contactId} {
+        allow read, write: if isOwnUser(userId);
+      }
+
+      // Подколлекция устройств (для FCM токенов)
+      match /devices/{deviceId} {
+        allow read, write: if isOwnUser(userId);
+      }
+
+      // Подколлекция истории чек-инов
+      match /checkInHistory/{checkInId} {
+        allow read: if isOwnUser(userId);
+        allow create: if isOwnUser(userId) && request.resource.data.timestamp != null;
+      }
+    }
+
+    // Коллекция для логирования ошибок (только для Cloud Functions)
+    match /errorLogs/{errorId} {
+      allow read, write: if request.auth.token.firebase.sign_in_provider == 'custom';
+    }
+
+    // Коллекция для аналитики (только для Cloud Functions)
+    match /analytics/{analyticsId} {
+      allow read, write: if request.auth.token.firebase.sign_in_provider == 'custom';
+    }
+
+    // Запретить доступ ко всему остальному
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

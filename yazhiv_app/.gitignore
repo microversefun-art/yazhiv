@@ -1,0 +1,68 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.apk
+*.aab
+*.ipa
+*.app
+*.zip
+
+# iOS
+ios/Flutter/Flutter.podspec
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.xcframework
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/.last_build_id
+ios/Pods/
+ios/Podfile.lock
+ios/.symlinks/
+ios/Flutter/GeneratedPluginRegistrant.dart
+ios/Runner/GeneratedPluginRegistrant.swift
+ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+
+# Android
+android/local.properties
+android/.gradle/
+android/captures/
+android/gradlew
+android/gradlew.bat
+android/gradle-wrapper.jar
+android/gradle-wrapper.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/.idea/
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+
+# Firebase
+firebase-debug.log
+.firebaserc
+.runtimeconfig.json
+
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Misc
+*.log
+.DS_Store
+Thumbs.db

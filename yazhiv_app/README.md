@@ -1,26 +1,28 @@
-# ЯЖив - Приложение для ежедневного чек-ина
+# ЯЖив - Приложение для ежедневного чек-ина (Соответствие 152-ФЗ)
 
-**ЯЖив** — это мобильное приложение для iOS и Android, предназначенное для людей, живущих в одиночестве в России и СНГ. Приложение позволяет пользователям ежедневно отправлять сигнал "я жив", а при пропуске чек-ина автоматически отправляет тревожные уведомления экстренным контактам.
+**ЯЖив** — это мобильное приложение для iOS и Android, предназначенное для людей, живущих в одиночестве в России и СНГ. Приложение позволяет пользователям ежедневно отправлять сигнал "я жив", а при пропуске чек-ина автоматически отправляет тревожные уведомления экстренным контактам. Приложение полностью адаптировано для соответствия **Федеральному закону № 152-ФЗ "О защите персональных данных"** (актуально на 2026 год). Все персональные данные пользователей хранятся исключительно на территории Российской Федерации.
 
 ## 🎯 Основные функции
 
 - **Ежедневный чек-ин**: Большая зеленая кнопка "Я жив" с обратным таймером (24–72 часа)
 - **Стрик**: Отслеживание количества дней подряд без пропусков
-- **Экстренные контакты**: Добавление до 5 контактов (email, SMS, Telegram)
+- **Экстренные контакты**: Добавление до 5 контактов (email, SMS, Telegram) с обязательным согласием на передачу данных.
 - **Автоматические алерты**:
-  - День 1 после пропуска: push-уведомление пользователю
-  - День 3: отправка сообщения контактам с информацией о неактивности
-- **Локализация**: Поддержка русского, украинского, казахского и английского языков
-- **Премиум подписка**: Дополнительные функции (SMS, Telegram, локация)
-- **Минималистичный дизайн**: Material Design 3 с зеленым акцентом
+  - День 1 после пропуска: push-уведомление пользователю и SMS/Telegram первому контакту.
+  - День 3: отправка сообщения всем экстренным контактам с информацией о неактивности.
+- **Локализация**: Поддержка русского, украинского, казахского и английского языков.
+- **Премиум подписка**: Дополнительные функции (SMS, Telegram, локация).
+- **Минималистичный дизайн**: Material Design 3 с зеленым акцентом.
+- **Соответствие 152-ФЗ**: Встроенные механизмы для обработки персональных данных согласно законодательству РФ.
 
 ## 📱 Требования
 
 - Flutter 3.0+
 - Dart 3.0+
-- Firebase проект
-- Telegram Bot Token (для уведомлений)
-- SMS.ru API Key (для SMS)
+- Yandex Cloud аккаунт (для хранения ПДн и Cloud Functions)
+- SMS.ru аккаунт (для SMS уведомлений)
+- Telegram Bot Token (для Telegram уведомлений)
+- Firebase проект (только для аналитики и FCM fallback)
 - Tinkoff Acquiring (для платежей)
 
 ## 🚀 Быстрый старт
@@ -38,79 +40,58 @@ cd yazhiv
 flutter pub get
 ```
 
-### 3. Настройка Firebase
+### 3. Настройка Yandex Cloud (Основное хранилище ПДн)
 
-#### Шаг 1: Создание Firebase проекта
+1.  Перейдите на [Yandex Cloud Console](https://cloud.yandex.ru/).
+2.  Создайте новый проект.
+3.  Включите **Yandex Managed Service for PostgreSQL** и создайте базу данных `yazhiv_db`.
+4.  Создайте **Service Account** с правами на доступ к базе данных.
+5.  Включите **Yandex Cloud Functions**.
 
-1. Перейдите на [Firebase Console](https://console.firebase.google.com/)
-2. Нажмите "Создать проект"
-3. Введите название проекта: `yazhiv`
-4. Пройдите все шаги настройки
+### 4. Настройка SMS.ru
 
-#### Шаг 2: Добавление приложений iOS и Android
+1.  Зарегистрируйтесь на [SMS.ru](https://sms.ru/).
+2.  Получите **API Key** в личном кабинете.
 
-**Для Android:**
-1. В Firebase Console нажмите "Добавить приложение" → Android
-2. Введите пакет: `com.example.yazhiv`
-3. Скачайте `google-services.json`
-4. Поместите файл в `android/app/`
+### 5. Настройка Telegram Bot
 
-**Для iOS:**
-1. В Firebase Console нажмите "Добавить приложение" → iOS
-2. Введите Bundle ID: `com.example.yazhiv`
-3. Скачайте `GoogleService-Info.plist`
-4. Откройте `ios/Runner.xcworkspace` в Xcode
-5. Добавьте файл в проект (Target: Runner)
+1.  Найдите [@BotFather](https://t.me/botfather) в Telegram.
+2.  Отправьте команду `/newbot`, следуйте инструкциям и получите **Bot Token**.
 
-#### Шаг 3: Включение сервисов Firebase
+### 6. Настройка Firebase (Опционально, только для аналитики и FCM fallback)
 
-В Firebase Console включите:
-- **Authentication**: Email/Password, VK, Telegram, Yandex
-- **Firestore Database**: Создайте базу данных в режиме разработки
-- **Cloud Functions**: Для автоматических алертов
-- **Cloud Messaging**: Для push-уведомлений
+1.  Перейдите на [Firebase Console](https://console.firebase.google.com/).
+2.  Создайте проект `yazhiv`.
+3.  Добавьте приложения iOS и Android, скачайте и разместите конфигурационные файлы (`google-services.json` и `GoogleService-Info.plist`) в соответствующих папках проекта.
+4.  Включите **Cloud Messaging** для push-уведомлений и **Analytics**.
 
-### 4. Настройка Telegram Bot
+### 7. Настройка Tinkoff Acquiring
 
-1. Найдите [@BotFather](https://t.me/botfather) в Telegram
-2. Отправьте команду `/newbot`
-3. Следуйте инструкциям и получите **Bot Token**
-4. Добавьте токен в `.env` файл:
+1.  Зарегистрируйтесь на [Tinkoff Acquiring](https://www.tinkoff.ru/business/acquiring/).
+2.  Получите **Terminal Key** и **Password**.
 
-```env
-TELEGRAM_BOT_TOKEN=your_telegram_bot_token
-```
+### 8. Создание .env файла
 
-### 5. Настройка SMS.ru
-
-1. Зарегистрируйтесь на [SMS.ru](https://sms.ru/)
-2. Получите API Key в личном кабинете
-3. Добавьте ключ в `.env` файл:
-
-```env
-SMS_RU_API_KEY=your_smsru_api_key
-```
-
-### 6. Настройка Tinkoff Acquiring
-
-1. Зарегистрируйтесь на [Tinkoff Acquiring](https://www.tinkoff.ru/business/acquiring/)
-2. Получите Terminal Key и Password
-3. Добавьте в `.env` файл:
-
-```env
-TINKOFF_TERMINAL_KEY=your_terminal_key
-TINKOFF_PASSWORD=your_password
-```
-
-### 7. Создание .env файла
-
-Скопируйте `.env.example` в `.env` и заполните все значения:
+Скопируйте `.env.example` в `.env` и заполните все значения, полученные на предыдущих шагах:
 
 ```bash
 cp .env.example .env
 ```
 
-### 8. Запуск на эмуляторе
+### 9. Развертывание Cloud Functions (Yandex Cloud)
+
+1.  Установите [Yandex Cloud CLI](https://cloud.yandex.ru/docs/cli/quickstart).
+2.  Инициализируйте CLI: `yc init`.
+3.  Разверните функцию мониторинга чек-инов:
+    ```bash
+    yc serverless functions deploy \
+      --name yazhiv-check-in-monitor \
+      --runtime nodejs18 \
+      --entrypoint index.handler \
+      --source-path ./firebase/functions
+    ```
+
+### 10. Запуск на эмуляторе
 
 ```bash
 # Android
@@ -127,112 +108,42 @@ flutter run
 ```
 lib/
 ├── main.dart                 # Entry point
-├── firebase_options.dart     # Firebase конфигурация
+├── firebase_options.dart     # Firebase конфигурация (только для FCM/Analytics)
 ├── models/
-│   ├── user_model.dart      # Модель пользователя
-│   └── contact_model.dart   # Модель контакта
+│   ├── user_model.dart      # Модель пользователя (с полями согласия 152-ФЗ)
+│   └── contact_model.dart   # Модель контакта (с согласием на передачу)
 ├── services/
-│   ├── auth_service.dart           # Аутентификация
-│   ├── notification_service.dart   # Уведомления (FCM + локальные)
-│   ├── alert_service.dart          # Логика алертов
+│   ├── auth_service.dart           # Аутентификация (Firebase + Yandex Cloud)
+│   ├── notification_service.dart   # Уведомления (FCM + локальные + Telegram)
+│   ├── sms_ru_service.dart         # SMS через SMS.ru
+│   ├── yandex_cloud_service.dart   # Интеграция с Yandex Cloud (хранение ПДн)
 │   └── localization_service.dart   # Локализация
 └── screens/
-    ├── onboarding_screen.dart  # Введение и регистрация
-    ├── home_screen.dart        # Главный экран с кнопкой чек-ина
-    ├── contacts_screen.dart    # Управление контактами
-    └── settings_screen.dart    # Настройки
+    ├── onboarding_screen.dart        # Введение и регистрация
+    ├── onboarding_consent_screen.dart # Обязательный экран согласия 152-ФЗ
+    ├── home_screen.dart              # Главный экран с кнопкой чек-ина
+    ├── contacts_screen.dart          # Управление контактами
+    ├── settings_screen.dart          # Настройки (с управлением согласием и данными)
+    └── privacy_policy_screen.dart    # Политика конфиденциальности
 
 firebase/
 ├── functions/
-│   └── index.js             # Cloud Functions для алертов
-└── firestore.rules          # Правила безопасности Firestore
+│   └── index_yandex.js      # Cloud Functions для алертов (Yandex Cloud)
+└── firestore.rules          # Правила безопасности Firestore (для локальной разработки)
 ```
 
-## 🔧 Конфигурация
+## 🔐 Безопасность и 152-ФЗ
 
-### pubspec.yaml
+Приложение "ЯЖив" разработано с учетом требований Федерального закона № 152-ФЗ "О защите персональных данных".
 
-Основные зависимости:
+### Ключевые аспекты:
+- **Локализация данных**: Все персональные данные хранятся на серверах Yandex Cloud на территории РФ.
+- **Обязательное согласие**: Перед регистрацией пользователь дает явное согласие на обработку ПДн.
+- **Права субъекта данных**: Пользователь может просматривать, исправлять, скачивать и удалять свои данные, а также отзывать согласие.
+- **Логирование**: Все действия, связанные с ПДн, логируются для аудита.
+- **Российские сервисы**: Использование SMS.ru и Yandex Maps для минимизации трансграничной передачи данных.
 
-```yaml
-dependencies:
-  firebase_core: ^2.24.0
-  firebase_auth: ^4.14.0
-  cloud_firestore: ^4.13.0
-  firebase_messaging: ^14.6.0
-  teledart: ^0.3.1
-  flutter_local_notifications: ^16.1.0
-  intl: ^0.19.0
-  provider: ^6.1.0
-  http: ^1.1.0
-```
-
-## 🔐 Безопасность
-
-### Правила Firestore
-
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    // Пользователи могут читать/писать только свои данные
-    match /users/{userId} {
-      allow read, write: if request.auth.uid == userId;
-      
-      // Контакты пользователя
-      match /contacts/{contactId} {
-        allow read, write: if request.auth.uid == userId;
-      }
-    }
-  }
-}
-```
-
-### Cloud Functions для алертов
-
-```javascript
-// functions/index.js
-const functions = require('firebase-functions');
-const admin = require('firebase-admin');
-
-admin.initializeApp();
-
-// Проверка неактивности каждый час
-exports.checkInactivity = functions.pubsub
-  .schedule('every 1 hours')
-  .onRun(async (context) => {
-    const db = admin.firestore();
-    const users = await db.collection('users').get();
-    
-    users.forEach(async (userDoc) => {
-      const user = userDoc.data();
-      const lastCheckIn = user.lastCheckIn.toDate();
-      const now = new Date();
-      const hoursSinceCheckIn = (now - lastCheckIn) / (1000 * 60 * 60);
-      
-      // День 1: отправить push-уведомление
-      if (hoursSinceCheckIn >= 24 && hoursSinceCheckIn < 25) {
-        // Отправить push через FCM
-      }
-      
-      // День 3: отправить сообщение контактам
-      if (hoursSinceCheckIn >= 72 && hoursSinceCheckIn < 73) {
-        const contacts = await userDoc.ref.collection('contacts').get();
-        contacts.forEach(async (contactDoc) => {
-          const contact = contactDoc.data();
-          // Отправить сообщение в зависимости от типа
-          if (contact.type === 'email') {
-            // Отправить email
-          } else if (contact.type === 'phone') {
-            // Отправить SMS через SMS.ru
-          } else if (contact.type === 'telegram') {
-            // Отправить Telegram сообщение
-          }
-        });
-      }
-    });
-  });
-```
+Подробный чек-лист соответствия 152-ФЗ находится в файле `COMPLIANCE_CHECKLIST.md`.
 
 ## 📦 Сборка и публикация
 
@@ -252,21 +163,13 @@ flutter build ios --release
 
 ### Публикация в RuStore
 
-1. Создайте аккаунт на [RuStore](https://www.rustore.ru/help/work)
-2. Подготовьте APK и необходимые материалы
-3. Загрузите приложение в консоль RuStore
+1.  Создайте аккаунт на [RuStore](https://www.rustore.ru/help/work).
+2.  Подготовьте APK и необходимые материалы.
+3.  Загрузите приложение в консоль RuStore, указав ссылку на Политику конфиденциальности и подтвердив соответствие 152-ФЗ.
 
-### Публикация в Google Play
+### Публикация в Google Play и App Store
 
-1. Создайте аккаунт на [Google Play Console](https://play.google.com/console)
-2. Подготовьте подписанный APK/AAB
-3. Загрузите в Google Play Console
-
-### Публикация в App Store
-
-1. Создайте аккаунт на [App Store Connect](https://appstoreconnect.apple.com/)
-2. Подготовьте подписанный IPA
-3. Используйте Xcode для загрузки
+При публикации в Google Play и App Store необходимо убедиться, что все требования этих платформ также соблюдены, особенно в части политики конфиденциальности и использования данных. Укажите, что персональные данные хранятся в РФ.
 
 ## 🧪 Тестирование
 
@@ -281,11 +184,11 @@ flutter test
 ```dart
 // test/services/alert_service_test.dart
 void main() {
-  test('Check-in должен увеличить стрик', () {
+  test("Check-in должен увеличить стрик", () {
     // Тест логики
   });
   
-  test('Алерт должен отправиться на день 3', () {
+  test("Алерт должен отправиться на день 3", () {
     // Тест алерта
   });
 }
@@ -299,15 +202,15 @@ MIT License
 
 Мы приветствуем вклад в проект! Пожалуйста:
 
-1. Создайте fork репозитория
-2. Создайте feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit изменений (`git commit -m 'Add some AmazingFeature'`)
-4. Push в branch (`git push origin feature/AmazingFeature`)
-5. Откройте Pull Request
+1.  Создайте fork репозитория
+2.  Создайте feature branch (`git checkout -b feature/AmazingFeature`)
+3.  Commit изменений (`git commit -m 'Add some AmazingFeature'`)
+4.  Push в branch (`git push origin feature/AmazingFeature`)
+5.  Откройте Pull Request
 
 ## ⚠️ Дисклеймер
 
-**Важно**: Приложение не несет ответственности за ложные тревоги. Пользователи должны понимать, что приложение может отправить уведомления контактам только на основе отсутствия чек-ина, и не гарантирует немедленное реагирование.
+**Важно**: Приложение не гарантирует доставку уведомлений и не несет ответственности за последствия задержки или недоставки уведомлений. Пользователи должны понимать, что приложение может отправить уведомления контактам только на основе отсутствия чек-ина, и не гарантирует немедленное реагирование.
 
 Приложение соответствует ФЗ-152 "О защите персональных данных" и требует явного согласия пользователя на обработку данных.
 
@@ -315,26 +218,26 @@ MIT License
 
 Если у вас есть вопросы или проблемы:
 
-1. Проверьте [Issues](https://github.com/microversefun-art/yazhiv/issues)
-2. Создайте новый Issue с описанием проблемы
-3. Свяжитесь с нами через email
+1.  Проверьте [Issues](https://github.com/microversefun-art/yazhiv/issues)
+2.  Создайте новый Issue с описанием проблемы
+3.  Свяжитесь с нами через email (см. .env.example для примера)
 
 ## 🎨 Дизайн
 
-- **Цветовая схема**: Зеленый (#4CAF50) для основного действия, серый фон
-- **Типография**: Roboto (Material Design 3)
-- **Иконография**: Material Icons
-- **Темы**: Светлая и темная тема с поддержкой системной темы
+-   **Цветовая схема**: Зеленый (#4CAF50) для основного действия, серый фон
+-   **Типография**: Roboto (Material Design 3)
+-   **Иконография**: Material Icons
+-   **Темы**: Светлая и темная тема с поддержкой системной темы
 
 ## 🔄 Обновления
 
 Следите за обновлениями проекта. Планируемые функции:
 
-- [ ] Интеграция с VK, Telegram, Yandex для входа
-- [ ] Отправка локации контактам
-- [ ] Веб-версия приложения
-- [ ] Интеграция с умными часами
-- [ ] Расширенная аналитика и статистика
+-   [ ] Интеграция с VK, Telegram, Yandex для входа
+-   [ ] Отправка локации контактам
+-   [ ] Веб-версия приложения
+-   [ ] Интеграция с умными часами
+-   [ ] Расширенная аналитика и статистика
 
 ---
 

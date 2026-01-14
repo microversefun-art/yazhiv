@@ -8,6 +8,7 @@ enum ContactType {
 }
 
 /// Модель для экстренного контакта
+/// Включает поля для соответствия 152-ФЗ при передаче ПДн контактам
 class ContactModel {
   final String id;
   final String userId;
@@ -17,6 +18,16 @@ class ContactModel {
   final bool isActive;
   final DateTime createdAt;
   final DateTime? lastNotified;
+  
+  // ===== 152-ФЗ: Согласие на передачу ПДн этому контакту =====
+  /// Дано ли согласие на передачу ПДн этому контакту
+  final bool consentToShare;
+  
+  /// Дата дачи согласия на передачу
+  final DateTime? consentToShareDate;
+  
+  /// IP-адрес при даче согласия на передачу
+  final String? consentToShareIp;
 
   ContactModel({
     required this.id,
@@ -27,9 +38,12 @@ class ContactModel {
     this.isActive = true,
     required this.createdAt,
     this.lastNotified,
+    this.consentToShare = false,
+    this.consentToShareDate,
+    this.consentToShareIp,
   });
 
-  /// Конвертирует ContactModel в JSON для Firestore
+  /// Конвертирует ContactModel в JSON для Firestore/Yandex Cloud
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -40,10 +54,16 @@ class ContactModel {
       'isActive': isActive,
       'createdAt': Timestamp.fromDate(createdAt),
       'lastNotified': lastNotified != null ? Timestamp.fromDate(lastNotified!) : null,
+      // 152-ФЗ поля
+      'consentToShare': consentToShare,
+      'consentToShareDate': consentToShareDate != null 
+          ? Timestamp.fromDate(consentToShareDate!) 
+          : null,
+      'consentToShareIp': consentToShareIp,
     };
   }
 
-  /// Создает ContactModel из JSON документа Firestore
+  /// Создает ContactModel из JSON документа Firestore/Yandex Cloud
   factory ContactModel.fromMap(Map<String, dynamic> map) {
     ContactType typeFromString(String typeString) {
       switch (typeString) {
@@ -67,6 +87,10 @@ class ContactModel {
       isActive: map['isActive'] ?? true,
       createdAt: (map['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       lastNotified: (map['lastNotified'] as Timestamp?)?.toDate(),
+      // 152-ФЗ поля
+      consentToShare: map['consentToShare'] ?? false,
+      consentToShareDate: (map['consentToShareDate'] as Timestamp?)?.toDate(),
+      consentToShareIp: map['consentToShareIp'],
     );
   }
 
@@ -80,6 +104,9 @@ class ContactModel {
     bool? isActive,
     DateTime? createdAt,
     DateTime? lastNotified,
+    bool? consentToShare,
+    DateTime? consentToShareDate,
+    String? consentToShareIp,
   }) {
     return ContactModel(
       id: id ?? this.id,
@@ -90,11 +117,15 @@ class ContactModel {
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       lastNotified: lastNotified ?? this.lastNotified,
+      consentToShare: consentToShare ?? this.consentToShare,
+      consentToShareDate: consentToShareDate ?? this.consentToShareDate,
+      consentToShareIp: consentToShareIp ?? this.consentToShareIp,
     );
   }
 
   @override
   String toString() {
-    return 'ContactModel(id: $id, name: $name, type: $type, value: $value)';
+    return 'ContactModel(id: $id, name: $name, type: $type, value: $value, '
+        'consentToShare: $consentToShare)';
   }
 }
